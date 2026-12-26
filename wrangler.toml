@@ -1,0 +1,9 @@
+name = "skyrush"
+pages_build_output_dir = "./dist"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skyrush-db"
+database_id = "0e7a6657-6186-4aec-84b8-30736bc28bc6"
+migrations_dir = "migrations"

@@ -1,0 +1,60 @@
+### Sky Rush API - run these from WebStorm's HTTP Client (gutter play icons).
+### Pick the "local" or "prod" environment in the editor toolbar (see http-client.env.json).
+
+### Health
+GET {{base}}/api/health
+
+### Create a test event (stores code + opKey for the requests below)
+POST {{base}}/api/events
+Content-Type: application/json
+
+{ "name": "HTTP Client Test Booth" }
+
+> {%
+  client.global.set("code", response.body.code);
+  client.global.set("opKey", response.body.opKey);
+%}
+
+### Live event state (leaderboard, status, duel, reveal)
+GET {{base}}/api/events/{{code}}
+
+### Start a run (server clock starts now; a score can only be posted ~57s later)
+POST {{base}}/api/events/{{code}}/runs
+Content-Type: application/json
+
+{ "kind": "main" }
+
+> {% client.global.set("runId", response.body.runId); %}
+
+### Submitting immediately must be rejected ("Run finished impossibly fast")
+POST {{base}}/api/events/{{code}}/scores
+Content-Type: application/json
+
+{ "runId": "{{runId}}", "name": "Tester", "aim": 5000, "trivia": 800, "accuracy": 0.9, "correct": 3, "bestCombo": 8 }
+
+### Profanity is rejected server-side too
+POST {{base}}/api/events/{{code}}/scores
+Content-Type: application/json
+
+{ "runId": "{{runId}}", "name": "sh1thead", "aim": 5000, "trivia": 800, "accuracy": 0.9, "correct": 3, "bestCombo": 8 }
+
+### Operator: verify key
+POST {{base}}/api/events/{{code}}/op
+Content-Type: application/json
+X-Op-Key: {{opKey}}
+
+{ "action": "verify" }
+
+### Operator: close event
+POST {{base}}/api/events/{{code}}/op
+Content-Type: application/json
+X-Op-Key: {{opKey}}
+
+{ "action": "close" }
+
+### Operator: wrong key must be 401
+POST {{base}}/api/events/{{code}}/op
+Content-Type: application/json
+X-Op-Key: definitely-not-the-key
+
+{ "action": "reset" }

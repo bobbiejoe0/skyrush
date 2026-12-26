@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Full stack (API + Vite)" type="CompoundRunConfigurationType">
+    <toRun name="pages:dev (Functions + local D1)" type="js.build_tools.npm" />
+    <toRun name="dev (Vite HMR)" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>

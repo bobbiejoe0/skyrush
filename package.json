@@ -1,0 +1,34 @@
+{
+  "name": "skyrush",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sky Rush - a 60 second booth mini game with kiosk mode, phone play and a live leaderboard.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p functions/tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p functions/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "db:migrate:local": "wrangler d1 migrations apply skyrush-db --local",
+    "pages:dev": "npm run build && npm run db:migrate:local && wrangler pages dev dist --port 8788",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name skyrush --branch main"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@playwright/test": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9",
+    "wrangler": "^3.114.17"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  }
+}
