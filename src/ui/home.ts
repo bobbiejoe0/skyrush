@@ -5,6 +5,7 @@ import type { EventState } from '../../shared/ranking';
 import { boardList } from './board';
 import { clear, h } from './dom';
 import { playRun, type GameContext } from './game';
+import { shouldShowHowToPlay } from './how-to-play';
 import { showReveal } from './reveal';
 
 export function brand(sub?: string) {
@@ -46,6 +47,34 @@ export async function homeScreen(ctx: GameContext) {
   const status = h('div', { class: 'status-line', 'aria-live': 'polite' });
   const boardHost = h('div', { class: 'board-host' }, h('p', { class: 'muted' }, 'Loading leaderboard...'));
   const playBtn = h('button', { class: 'btn primary huge', id: 'play' }, 'PLAY');
+  const howToPlayBtn = h('button', { class: 'btn', type: 'button' }, 'How to play');
+  let howToPlayOpener: HTMLElement = playBtn;
+  const howToPlayDialog = h(
+    'dialog',
+    { class: 'how-dialog', 'aria-labelledby': 'how-title' },
+    h('h2', { id: 'how-title' }, 'How to play'),
+    h(
+      'ol',
+      { class: 'how-rules' },
+      h('li', {}, 'You have 60 seconds.'),
+      h('li', {}, 'Aim round (40 s): tap clouds and drones to score. Gold gusts are worth triple. Hit the dead centre for bonus points.'),
+      h('li', {}, 'Hit targets in a row to build a combo up to x4. Missing breaks the combo.'),
+      h('li', {}, 'Avoid dark storm cells: they cost 150 points.'),
+      h('li', {}, 'Lightning round (20 s): answer esports trivia. Faster answers score more.'),
+      h('li', {}, 'Enter your name to join the leaderboard.'),
+    ),
+    h('div', { class: 'how-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => howToPlayDialog.close() }, 'Got it')),
+  );
+  const gotItButton = howToPlayDialog.querySelector<HTMLButtonElement>('.how-actions button')!;
+
+  const openHowToPlay = (opener: HTMLElement) => {
+    if (howToPlayDialog.open) return;
+    howToPlayOpener = opener;
+    howToPlayDialog.showModal();
+    gotItButton.focus();
+  };
+  howToPlayBtn.addEventListener('click', () => openHowToPlay(howToPlayBtn));
+  howToPlayDialog.addEventListener('close', () => howToPlayOpener.focus());
 
   const render = () => {
     if (!state) return;
@@ -93,7 +122,7 @@ export async function homeScreen(ctx: GameContext) {
         { class: 'hero' },
         h('h1', {}, 'Clear the sky in ', h('span', { class: 'grad' }, '60 seconds'), '.'),
         h('p', { class: 'lead' }, '40 seconds of reflex aim, then a 20 second lightning trivia round. Highest score at close takes the top spot.'),
-        playBtn,
+        h('div', { class: 'hero-actions' }, playBtn, howToPlayBtn),
         status,
       ),
       h(
@@ -110,8 +139,10 @@ export async function homeScreen(ctx: GameContext) {
         settingsBar(),
         h('nav', { class: 'links' }, h('a', { href: '?host' }, 'Host an event'), h('a', { href: `?e=${ctx.code}&op` }, 'Operator'), h('a', { href: 'https://github.com/bobbiejoe0/skyrush', target: '_blank', rel: 'noopener' }, 'Source')),
       ),
+      howToPlayDialog,
     ),
   );
+  if (shouldShowHowToPlay(() => window.localStorage)) openHowToPlay(playBtn);
   await refresh();
   poll = window.setInterval(() => {
     if (document.body.contains(boardHost)) void refresh();
