@@ -1,6 +1,5 @@
 # AI-Powered Workflow Story: building Sky Rush
 
-> Draft. The JetBrains section is completed by the author after doing the work in `JETBRAINS_TODO.md`.
 > Everything here describes what actually happened; nothing is claimed that did not.
 
 ## The problem
@@ -15,9 +14,8 @@ I wanted a game that a booth crew could run with zero setup: one URL, a TV, a ta
 | --- | --- | --- |
 | Architecture, game code, API, tests, deployment | **Claude Code** (Anthropic's CLI coding agent) | Wrote the first complete version: Vite + TypeScript game, canvas art, Web Audio sounds, Cloudflare Pages Functions + D1 API, 50 unit tests, the Playwright booth-flow suite, the deploy. |
 | Project setup for JetBrains | Claude Code | Created the WebStorm project: `.idea` module, code style, inspections, shared run configurations (full-stack, debug, tests, deploy), `http/api.http` for the HTTP Client and `.junie/guidelines.md` for Junie. |
-| Running, debugging, reviewing | **WebStorm** | _To be completed by the author (see below)._ |
-| Feature work and tests | **Junie** | _To be completed by the author (see below)._ |
-| Agent orchestration / review | **JetBrains Air** | _Only if used._ |
+| Running, reviewing, committing | **WebStorm** | Ran the game locally with the shared "Full stack (API + Vite)" configuration, reviewed Junie's changes and committed them from the Commit tool window. |
+| Feature work and tests | **Junie** (JetBrains AI) | Added 15 trivia questions and the "How to play" panel with its unit test. |
 
 ## What the AI build loop looked like (Claude Code)
 
@@ -40,20 +38,27 @@ I wanted a game that a booth crew could run with zero setup: one URL, a TV, a ta
 6. **Server-side honesty.** Manual API tests (now also in `http/api.http`) proved the anti-cheat: a score posted before 57 s is rejected,
    run ids are single use, operator actions need the key, a tie blocks the reveal until a sudden-death duel resolves it.
 
-## JetBrains: WebStorm, Junie and Air
+## JetBrains: WebStorm and Junie
 
-_Author: replace each bullet with what you actually did, with screenshots in `docs/jetbrains/`._
-
-- **WebStorm** - _e.g. ran the "Full stack" configuration, debugged `hitPoints()` with a breakpoint while playing, ran Vitest/Playwright from the
-  run configurations, exercised the API with the HTTP Client, reviewed and committed every agent change in the diff viewer._
-- **Junie** - _e.g. Task A (AimRound tests): what it produced, how many tests, anything you corrected. Task B (CSV export): what it changed in the
-  API and UI, whether tests passed first time. Task C (trivia)._
-- **JetBrains Air** - _only if used: which agent, which task, how the review view helped._
+- **WebStorm** - I opened the project in WebStorm 2026.3 and ran it with the shared "Full stack (API + Vite)" run configuration
+  (Pages Functions + local D1 on port 8788), then played the game in Chrome against the local API. I reviewed each Junie change in
+  WebStorm and committed it from the Commit tool window (commits `603fb4d` and `f5cd72e`).
+- **Junie, task 1: more trivia.** I asked Junie to add 15 original esports-vocabulary questions to `src/game/questions.ts` following
+  `.junie/guidelines.md` (no titles, teams or trademarks, max 80 characters, 4 distinct options, answer at index 0). Junie read the
+  guidelines, added the questions (for example LAN, MMR, macro/micro play, qualifiers, bracket reset) and ran
+  `tests/unit/content.test.ts` itself: all 5 content tests passed.
+- **Junie, task 2: "How to play".** Players had no rules screen, so I asked Junie for a How to play button on the home screen, a
+  first-visit panel remembered in localStorage (wrapped in try/catch), mobile-friendly styles that respect reduced motion, and a test.
+  Junie created `src/ui/how-to-play.ts`, wired it into `src/ui/home.ts`, added styles to `src/styles.css` and wrote
+  `tests/unit/how-to-play.test.ts`, then ran the unit tests, the type check and a production build. The two new files were missed in my
+  first commit and were committed right after (`9fe531b`). The full suite is now 52 passing tests.
+- I did not use JetBrains Air.
 
 ## What I learned
 
-_Author: 3-4 honest sentences. For example: where an agent saved the most time, where human review mattered (visual bugs, performance),
-and what you would do differently._
+Giving Junie a short rules file (`.junie/guidelines.md`) up front meant its trivia questions followed our content rules without extra
+back and forth, and it checked its own work by running the tests. Reviewing every diff before committing still mattered: it is how I
+noticed new files were left out of a commit. Asking for a test alongside each feature kept the project green as it grew.
 
 ## Links
 
