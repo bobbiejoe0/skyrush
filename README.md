@@ -131,3 +131,8 @@ How each JetBrains tool was actually used during the build is documented in [AI_
 ## License
 
 [MIT](LICENSE) © 2026 Testimony Emmanuel
+
+## Contributors
+
+- **bobbiejoe0**: author and maintainer
+- **Claude Code (Anthropic)**: AI coding assistant used during development

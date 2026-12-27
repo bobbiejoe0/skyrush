@@ -42,7 +42,7 @@ I wanted a game that a booth crew could run with zero setup: one URL, a TV, a ta
 
 - **WebStorm** - I opened the project in WebStorm 2026.3 and ran it with the shared "Full stack (API + Vite)" run configuration
   (Pages Functions + local D1 on port 8788), then played the game in Chrome against the local API. I reviewed each Junie change in
-  WebStorm and committed it from the Commit tool window (commits `603fb4d` and `f5cd72e`).
+  WebStorm and committed it from the Commit tool window (commits `701c97a` and `b23f730`).
 - **Junie, task 1: more trivia.** I asked Junie to add 15 original esports-vocabulary questions to `src/game/questions.ts` following
   `.junie/guidelines.md` (no titles, teams or trademarks, max 80 characters, 4 distinct options, answer at index 0). Junie read the
   guidelines, added the questions (for example LAN, MMR, macro/micro play, qualifiers, bracket reset) and ran
@@ -51,7 +51,7 @@ I wanted a game that a booth crew could run with zero setup: one URL, a TV, a ta
   first-visit panel remembered in localStorage (wrapped in try/catch), mobile-friendly styles that respect reduced motion, and a test.
   Junie created `src/ui/how-to-play.ts`, wired it into `src/ui/home.ts`, added styles to `src/styles.css` and wrote
   `tests/unit/how-to-play.test.ts`, then ran the unit tests, the type check and a production build. The two new files were missed in my
-  first commit and were committed right after (`9fe531b`). The full suite is now 52 passing tests.
+  first commit and were committed right after (`9cf162a`). The full suite is now 52 passing tests.
 - I did not use JetBrains Air.
 
 ## What I learned
